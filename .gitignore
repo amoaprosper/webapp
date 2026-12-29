@@ -1,0 +1,8 @@
+.env
+secrets/
+backups/
+*.sql
+*.dump
+__pycache__/
+*.pyc
+.venv/
