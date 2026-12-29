@@ -11,7 +11,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY main.py .
 
-RUN useradd --create-home appuser
+RUN groupadd -g 10001 appuser && useradd -u 10001 -g 10001 --create-home appuser
 
 USER appuser
 

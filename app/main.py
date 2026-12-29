@@ -1,24 +1,28 @@
-from fastapi import FastAPI
+import logging
 from pathlib import Path
-import os
+
 import psycopg
+from fastapi import FastAPI, HTTPException
+
+logger = logging.getLogger("uvicorn.error")
 
 app = FastAPI(
     title="IT Incident Management",
     version="1.0.0"
 )
 
+
 def get_connection():
-    password = Path(
-        "/run/secrets/db_password"
-    ).read_text().strip()
+    password = Path("/run/secrets/db_password").read_text().strip()
 
     return psycopg.connect(
         host="db",
         dbname="gestion_it",
         user="app_user",
-        password=password
+        password=password,
+        connect_timeout=3,
     )
+
 
 @app.get("/")
 def home():
@@ -27,11 +31,11 @@ def home():
         "status": "running"
     }
 
+
 @app.get("/api/health")
 def health():
-    return {
-        "status": "healthy"
-    }
+    return {"status": "healthy"}
+
 
 @app.get("/api/db-health")
 def database_health():
@@ -41,12 +45,8 @@ def database_health():
                 cur.execute("SELECT 1")
                 result = cur.fetchone()
 
-        return {
-            "database": "connected",
-            "result": result[0]
-        }
+        return {"database": "connected", "result": result[0]}
 
     except Exception:
-        return {
-            "database": "unavailable"
-        }
+        logger.exception("Connexion PostgreSQL impossible")
+        raise HTTPException(status_code=503, detail="database unavailable")
